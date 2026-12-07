@@ -1,33 +1,48 @@
 {
-  "name": "bb-plugin-genui-theme-default",
-  "version": "0.1.0",
+  "name": "bb-plugin-theme-tokyo-night",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "engines": {
     "bb": ">=0.51",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "GenUI Theme Template",
-    "description": "A teal BB palette for light and dark mode. First install selects Sample. Colours work on their own. GenUI Next adds Sample's optional background. Sample Plain uses the same colours and keeps your current background and other GenUI Next settings.",
-    "branding": { "icon": "Sun" },
+    "name": "Tokyo Night",
+    "description": "Always dark, in light mode too: a palette from the Tokyo Night colour scheme. First install selects Tokyo Night. Colours work on their own. Install GenUI Next for Inter and Fira Code. Tokyo Night Plain uses the same colours and keeps your current background and other GenUI Next settings.",
+    "branding": {
+      "icon": "Moon"
+    },
     "server": "./server.ts",
     "app": "./app.tsx",
     "skills": [],
     "themes": [
-      { "id": "sample", "name": "Sample", "description": "Calm teal palette with a GenUI Next background preset.", "css": "./themes/sample.css" },
-      { "id": "sample-plain", "name": "Sample Plain", "description": "The same teal colours. Keeps your current background and other GenUI Next settings.", "css": "./themes/sample-plain.css" }
+      {
+        "id": "tokyo-night",
+        "name": "Tokyo Night",
+        "description": "Always-dark Tokyo Night colours, with Inter and Fira Code from GenUI Next.",
+        "css": "./themes/tokyo-night.css"
+      },
+      {
+        "id": "tokyo-night-plain",
+        "name": "Tokyo Night Plain",
+        "description": "The same colours only; keeps your current background and other GenUI Next settings.",
+        "css": "./themes/tokyo-night-plain.css"
+      }
     ]
   },
   "genuiNext": {
-    "firstInstall": "sample"
+    "firstInstall": "tokyo-night"
   },
   "dependencies": {
     "@get-bb/plugin-sdk": "0.6.216",
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3",
     "vitest": "^5.0.5"
   }
 }

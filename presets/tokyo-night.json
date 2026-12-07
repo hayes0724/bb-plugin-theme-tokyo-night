@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "themeId": "tokyo-night",
+  "fonts": [
+    {
+      "family": "Inter",
+      "files": [
+        { "file": "./assets/fonts/InterVariable.woff2", "weight": "100 900", "style": "normal" },
+        { "file": "./assets/fonts/InterVariable-Italic.woff2", "weight": "100 900", "style": "italic" }
+      ]
+    },
+    {
+      "family": "Fira Code",
+      "files": [{ "file": "./assets/fonts/FiraCode-VF.woff2", "weight": "300 700", "style": "normal" }]
+    }
+  ],
+  "settings": {
+    "chat": { "toolChips": "outline", "loader": "dots" },
+    "fonts": { "sans": "Inter", "mono": "Fira Code", "terminal": "Fira Code" }
+  }
+}

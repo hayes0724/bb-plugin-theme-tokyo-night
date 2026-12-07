@@ -1,56 +1,66 @@
-# GenUI Theme Template
+# Tokyo Night
 
-A starting point for GenUI Next themes, and a theme you can install as is: a
-teal BB palette for light and dark mode.
+Always dark, in light mode too: a BB palette from the Tokyo Night colour
+scheme. BB's light mode gets Tokyo Night Storm, its dark mode Tokyo Night.
 
-First install selects Sample. Colours work on their own. Install GenUI Next
-(<https://github.com/hayes0724/bb-plugin-genui-next>) for Sample's optional background.
-Sample Plain uses the same colours and keeps your current look. If you switch
-from Sample to Sample Plain, Sample's background stays. If your background was
-off, it stays off. Only the first install selects Sample;
-updating, reloading or reinstalling it never changes your theme.
+First install selects Tokyo Night. Colours work on their own. Install GenUI
+Next (<https://github.com/hayes0724/bb-plugin-genui-next>) for Inter and Fira
+Code, outlined tool chips and the dots loader. Tokyo Night Plain uses the same
+colours and keeps your current background and other GenUI Next settings. If
+you switch from Tokyo Night to Tokyo Night Plain, the fonts and chat look
+Tokyo Night set stay. Only the first install selects Tokyo Night; updating,
+reloading or reinstalling it never changes your theme.
 
 | Palette | Preset |
 | --- | --- |
-| `sample` | `presets/sample.json`: the teal still behind every thread, opacity 0.8, glass 0.3 |
-| `sample-plain` | None. GenUI Next carries the current look into your personal settings. |
+| `tokyo-night` | `presets/tokyo-night.json`: Inter for text, Fira Code for code and the terminal, outlined tool chips, the dots loader |
+| `tokyo-night-plain` | None. GenUI Next carries the current look into your personal settings. |
+
+## Colours
+
+From the Tokyo Night colour scheme by Enkia
+(<https://github.com/enkia/tokyo-night-vscode-theme>, MIT; see `NOTICE`).
+
+| Variable | BB light (Storm) | BB dark (Night) | Contrast on canvas (Storm / Night) |
+| --- | --- | --- | --- |
+| `--canvas` | `#24283b` | `#1a1b26` | |
+| `--ink` | `#c0caf5` | `#c0caf5` | 9.02 / 10.59 |
+| `--muted-foreground` | `#9aa5ce` | `#9aa5ce` | 6.00 / 7.04 |
+| `--readback-foreground` | `#949cc1` | `#949cc1` | 5.40 / 6.34 |
+| `--subtle-foreground` | `#8d95b9` | `#8d95b9` | 4.95 / 5.80 |
+| `--primary` | `#7aa2f7` | `#7aa2f7` | text `#1a1b26` on it: 6.79 |
+
+Every text colour is over 4.5:1 on its canvas, and `tokyo.test.ts` keeps it
+that way. The scheme's comment greys (`#565f89`, `#737aa2`) are under 4.5:1
+on Night, so no text uses them.
 
 ## If it isn't selected
 
-The first install selects Sample unless something gets there first: the
+The first install selects Tokyo Night unless something gets there first: the
 theme or its settings changed while it installed, it was turned off or
 removed during the install, or selecting it failed. Then the current
 selection is kept. Its section under Settings → Plugins says what happened,
 and you can choose either palette in Settings → Appearance at any time.
 
-## Make your own theme from this one
+## Checks
 
-1. Copy this directory into a new repository.
-2. In `package.json`, rename the package (`bb-plugin-<your-id>`), list your
-   palettes in `bb.themes`, and set `genuiNext.firstInstall` to the palette
-   to select on first install, or `null` for none. Set `bb.name` and a
-   `bb.description` that says what installing does ("First install selects
-   <Palette>." or "Installing it doesn't change your theme."), says "Colours
-   work on their own.", and names what GenUI Next adds for your palettes.
-   Say the same near the top of this README. Set `license` and replace
-   `LICENSE` with your licence's text.
-3. Write one CSS file per palette under `themes/`, with a `:root, .light`
-   block and a `.dark` block, using only BB's theme variables.
-4. Add a preset under `presets/<palette>.json` for each palette that has
-   one, and import it in `server.ts`. Every file a preset names (its clip,
-   each font file) goes under `assets/` and in the table below with its
-   licence. A clip or font a preset loads by URL goes in the table too, with
-   the URL in place of the file.
-5. Run the checks: `npm install`, then `npx vitest run template.test.ts`.
+`npm install`, then `npx vitest run`: the GenUI Next template's author checks
+(`template.test.ts`) and this theme's own (`tokyo.test.ts`: contrast, no
+remote assets, each file's bytes and SHA-256 against the table below).
+`npx tsc` type-checks the package.
 
 `contract/` and `shared/` are copied from GenUI Next; don't edit them.
 `VENDORED.json` records their hashes, and the checks fail if they change.
-To update them, copy all three from a tagged GenUI Next release.
 
 ## Assets
 
-Every file under `assets/` is listed here with its licence and source.
+Every file under `assets/` is listed here with its licence and source. Fonts
+are unmodified from the upstream release zips.
 
 | File | What | Licence | Source |
 | --- | --- | --- | --- |
-| `assets/sample.png` | 64×36 still, teal vertical gradient | CC0-1.0 | Original work, generated by `themes/fixtures/assets.ts` in GenUI Next |
+| `assets/fonts/InterVariable.woff2` | Inter variable, upright, weights 100–900; 352240 bytes, SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3` | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable.woff2` in <https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip> (zip SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`) |
+| `assets/fonts/InterVariable-Italic.woff2` | Inter variable, italic, weights 100–900; 387976 bytes, SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a` | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable-Italic.woff2` in the same zip |
+| `assets/fonts/FiraCode-VF.woff2` | Fira Code variable, weights 300–700; 113088 bytes, SHA-256 `408e876a202f15ea6ee307a70a65cf40ceb222c589a0b17e0a3a371db96dd49f` | OFL-1.1 (`assets/fonts/OFL-FiraCode.txt`) | Fira Code 6.2 release, `woff2/FiraCode-VF.woff2` in <https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip> (zip SHA-256 `0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79`) |
+| `assets/fonts/OFL-Inter.txt` | Inter's licence text | OFL-1.1 | `LICENSE.txt` in the Inter 4.1 zip |
+| `assets/fonts/OFL-FiraCode.txt` | Fira Code's licence text | OFL-1.1 | `LICENSE` at tag `6.2` of <https://github.com/tonsky/FiraCode> |

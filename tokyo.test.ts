@@ -1,0 +1,135 @@
+// Tokyo Night's own checks, beside the template's author checks: every text
+// colour stays legible on its canvas in both BB modes of both palettes, no
+// preset loads anything remotely, and every listed asset is the file the
+// README's table describes (bytes and SHA-256).
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (rel: string) => readFileSync(join(here, rel));
+const manifest = JSON.parse(read("package.json").toString("utf8"));
+const readme = read("README.md").toString("utf8");
+const presetFiles = readdirSync(join(here, "presets")).filter((name) => name.endsWith(".json"));
+
+/** The custom properties of each block (`:root, .light` and `.dark`) of a palette's CSS. */
+export function blocks(css: string): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>();
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const vars = new Map<string, string>();
+    for (const [, name, value] of body!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) vars.set(name!, value!.trim());
+    out.set(selector!.replace(/\s+/g, " ").trim(), vars);
+  }
+  return out;
+}
+
+const channel = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+/** WCAG 2 contrast ratio of two `#rrggbb` colours. */
+export function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!match) throw new Error(`${hex} is not a #rrggbb colour`);
+    const [r, g, bl] = match.slice(1).map((part) => channel(parseInt(part, 16) / 255));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/** Every `url` key anywhere in a JSON value. */
+function urls(value: unknown, path = "$"): string[] {
+  if (Array.isArray(value)) return value.flatMap((item, index) => urls(item, `${path}[${index}]`));
+  if (value && typeof value === "object")
+    return Object.entries(value).flatMap(([key, item]) => [...(key === "url" ? [`${path}.${key}`] : []), ...urls(item, `${path}.${key}`)]);
+  return [];
+}
+
+/** README asset rows that record a size and digest: file → { bytes, sha256 }. */
+export function digestRows(text: string): Map<string, { bytes: number; sha256: string }> {
+  const rows = new Map<string, { bytes: number; sha256: string }>();
+  for (const line of text.split("\n")) {
+    const match = /^\| `(assets\/[^`]+)` \| [^|]*?(\d+) bytes, SHA-256 `([0-9a-f]{64})`[^|]*\|/.exec(line);
+    if (match) rows.set(match[1]!, { bytes: Number(match[2]), sha256: match[3]! });
+  }
+  return rows;
+}
+
+const TEXT_ROLES = ["--ink", "--muted-foreground", "--subtle-foreground", "--readback-foreground"] as const;
+
+describe("Tokyo Night palettes", () => {
+  for (const theme of manifest.bb.themes as { id: string; css: string }[]) {
+    const css = read(theme.css).toString("utf8");
+    const found = blocks(css);
+
+    it(`${theme.id} has a Storm block for BB light and a Night block for BB dark`, () => {
+      expect([...found.keys()]).toEqual([":root, .light", ".dark"]);
+      expect(found.get(":root, .light")!.get("--canvas")).toBe("#24283b");
+      expect(found.get(".dark")!.get("--canvas")).toBe("#1a1b26");
+    });
+
+    for (const [selector, vars] of found) {
+      it(`${theme.id} ${selector}: every text colour is explicit and over 4.5:1 on the canvas`, () => {
+        const canvas = vars.get("--canvas")!;
+        for (const role of TEXT_ROLES) {
+          const value = vars.get(role);
+          expect(value, `${role} is set in the block`).toMatch(/^#[0-9a-f]{6}$/i);
+          expect(contrast(value!, canvas), `${role} ${value} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contrast(vars.get("--ink")!, canvas), "ink is not glaring").toBeLessThan(12);
+        expect(contrast(vars.get("--primary-foreground")!, vars.get("--primary")!), "text on primary").toBeGreaterThanOrEqual(4.5);
+      });
+
+      it(`${theme.id} ${selector}: quieter roles stay quieter than ink`, () => {
+        const canvas = vars.get("--canvas")!;
+        const ratio = (role: string) => contrast(vars.get(role)!, canvas);
+        expect(ratio("--ink")).toBeGreaterThan(ratio("--muted-foreground"));
+        expect(ratio("--muted-foreground")).toBeGreaterThan(ratio("--readback-foreground"));
+        expect(ratio("--readback-foreground")).toBeGreaterThan(ratio("--subtle-foreground"));
+      });
+    }
+  }
+
+  it("Tokyo Night Plain has exactly Tokyo Night's colours", () => {
+    const [night, plain] = ["tokyo-night", "tokyo-night-plain"].map((id) => {
+      const theme = (manifest.bb.themes as { id: string; css: string }[]).find((entry) => entry.id === id)!;
+      return blocks(read(theme.css).toString("utf8"));
+    });
+    expect(plain).toEqual(night);
+  });
+});
+
+describe("Tokyo Night preset and assets", () => {
+  it("first install selects a palette that has a preset", () => {
+    expect(manifest.genuiNext.firstInstall).toBe("tokyo-night");
+    expect(presetFiles).toContain(`${manifest.genuiNext.firstInstall}.json`);
+  });
+
+  for (const name of presetFiles) {
+    it(`presets/${name} loads nothing by URL`, () => {
+      expect(urls(JSON.parse(read(join("presets", name)).toString("utf8")))).toEqual([]);
+    });
+  }
+
+  it("lists a size and SHA-256 for every font file", () => {
+    const rows = digestRows(readme);
+    const fonts = presetFiles.flatMap((name) => {
+      const preset = JSON.parse(read(join("presets", name)).toString("utf8"));
+      return ((preset.fonts ?? []) as { files?: { file?: string }[] }[]).flatMap((family) => (family.files ?? []).map((entry) => entry.file!.replace(/^\.\//, "")));
+    });
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const font of fonts) expect(rows.has(font), `${font} has a digest row`).toBe(true);
+  });
+
+  for (const [file, row] of digestRows(readme)) {
+    it(`${file} is the file the README describes`, () => {
+      const bytes = read(file);
+      expect(bytes.length).toBe(row.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(row.sha256);
+      if (file.endsWith(".woff2")) expect(bytes.subarray(0, 4).toString("latin1")).toBe("wOF2");
+    });
+  }
+});
