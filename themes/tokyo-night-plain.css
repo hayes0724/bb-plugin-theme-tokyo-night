@@ -1,7 +1,8 @@
 /* Tokyo Night Plain: the same palette, colours only (no preset).
    Colours from the Tokyo Night colour scheme by Enkia (MIT, see NOTICE).
-   Always dark: BB's light mode gets Storm, its dark mode Night. Subtle and
-   readback text are explicit, not mixes, so they stay over 4.5:1 on Storm.
+   Always dark: BB's light mode gets Storm, its dark mode Night, and BB's dark
+   recipe for surfaces, shadows and native controls. Subtle and readback text
+   are explicit, not mixes, so they stay over 4.5:1 on Storm.
    Plain BB tokens only, so it works the same with or without GenUI Next. */
 :root,
 .light {
@@ -12,6 +13,88 @@
   --muted-foreground: #9aa5ce;
   --subtle-foreground: #8d95b9;
   --readback-foreground: #949cc1;
+  /* Status, diff and terminal colours: Tokyo Night's own (its README's
+     roles), the same in both modes. */
+  --warning: #ff9e64;
+  --warning-text: #ff9e64;
+  --destructive: #f7768e;
+  --destructive-foreground: #1a1b26;
+  --destructive-text: #f7768e;
+  --success: #9ece6a;
+  --success-foreground: #9ece6a;
+  --attention: #e0af68;
+  --attention-foreground: #1a1b26;
+  --diff-added: #9ece6a;
+  --diff-removed: #f7768e;
+  --pr-merged: #bb9af7;
+  --timeline-accent: #7aa2f7;
+  --ansi-0: #414868;
+  --ansi-1: #f7768e;
+  --ansi-2: #73daca;
+  --ansi-3: #e0af68;
+  --ansi-4: #7aa2f7;
+  --ansi-5: #bb9af7;
+  --ansi-6: #7dcfff;
+  --ansi-7: #c0caf5;
+  --ansi-8: #414868;
+  --ansi-9: #f7768e;
+  --ansi-10: #73daca;
+  --ansi-11: #e0af68;
+  --ansi-12: #7aa2f7;
+  --ansi-13: #bb9af7;
+  --ansi-14: #7dcfff;
+  --ansi-15: #c0caf5;
+  --ansi-bg-fg-0: #1a1b26;
+  --ansi-bg-fg-1: #1a1b26;
+  --ansi-bg-fg-2: #1a1b26;
+  --ansi-bg-fg-3: #1a1b26;
+  --ansi-bg-fg-4: #1a1b26;
+  --ansi-bg-fg-5: #1a1b26;
+  --ansi-bg-fg-6: #1a1b26;
+  --ansi-bg-fg-7: #1a1b26;
+  --ansi-bg-fg-8: #1a1b26;
+  --ansi-bg-fg-9: #1a1b26;
+  --ansi-bg-fg-10: #1a1b26;
+  --ansi-bg-fg-11: #1a1b26;
+  --ansi-bg-fg-12: #1a1b26;
+  --ansi-bg-fg-13: #1a1b26;
+  --ansi-bg-fg-14: #1a1b26;
+  --ansi-bg-fg-15: #1a1b26;
+  /* BB's dark recipe for surfaces and shadows: its light one mixes for a
+     light canvas. */
+  color-scheme: dark;
+  --accent: color-mix(in oklch, var(--ink) 13%, var(--canvas));
+  --secondary: color-mix(in oklch, var(--ink) 13%, var(--canvas));
+  --muted: color-mix(in oklch, var(--ink) 16%, var(--canvas));
+  --border: color-mix(in oklch, var(--ink) 19.4%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--ink) 21%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--ink) 11%, var(--canvas));
+  --input: color-mix(in oklch, var(--ink) 32.6%, var(--canvas));
+  --sidebar: color-mix(in oklch, var(--ink) 4.3%, var(--canvas));
+  --sidebar-accent: color-mix(in oklch, var(--ink) 12%, var(--canvas));
+  --sidebar-border: color-mix(in oklch, var(--ink) 18.1%, var(--canvas));
+  --sidebar-search-match: color-mix(in oklab, oklch(80% 0.13 88), var(--canvas) 80%);
+  --state-hover: color-mix(in oklab, var(--ink) 13.8%, transparent);
+  --state-active: color-mix(in oklab, var(--ink) 22.5%, transparent);
+  --pill-surface: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 13%, var(--canvas)), color-mix(in oklch, var(--ink) 11.9%, var(--canvas)));
+  --pill-surface-selected: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 20.7%, var(--canvas)), color-mix(in oklch, var(--ink) 18.7%, var(--canvas)));
+  --pill-surface-selected-border: color-mix(in oklch, var(--ink) 25.2%, var(--canvas));
+  --pill-shadow: 0 1px 1px 0 oklch(0% 0 0 / 0.08);
+  --shadow-color: #0006;
+  --shadow-opacity: 0.4;
+  --shadow-2xs: 0px 2px 0px 0px #0003;
+  --shadow-xs: 0px 2px 0px 0px #0003;
+  --shadow-sm: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow-md: 0px 2px 0px 0px #0000004d, 0px 2px 4px -1px #00000080;
+  --shadow-lg: 0px 2px 0px 0px #0000004d, 0px 4px 6px -1px #00000080;
+  --shadow-xl: 0px 2px 0px 0px #00000059, 0px 8px 10px -1px #0000008c;
+  --shadow-2xl: 0px 2px 0px 0px #0009;
+  --shadow-lift: 0px -4px 12px -4px #00000042;
+  --surface-selected: color-mix(in oklab, var(--primary) 12%, transparent);
+  --surface-attention: color-mix(in oklab, var(--attention) 12%, transparent);
+  --surface-destructive: color-mix(in oklab, var(--destructive) 8%, transparent);
+  --surface-destructive-border: color-mix(in oklab, var(--destructive) 30%, transparent);
 }
 
 .dark {
@@ -22,4 +105,52 @@
   --muted-foreground: #9aa5ce;
   --subtle-foreground: #8d95b9;
   --readback-foreground: #949cc1;
+  /* Status, diff and terminal colours: Tokyo Night's own (its README's
+     roles), the same in both modes. */
+  --warning: #ff9e64;
+  --warning-text: #ff9e64;
+  --destructive: #f7768e;
+  --destructive-foreground: #1a1b26;
+  --destructive-text: #f7768e;
+  --success: #9ece6a;
+  --success-foreground: #9ece6a;
+  --attention: #e0af68;
+  --attention-foreground: #1a1b26;
+  --diff-added: #9ece6a;
+  --diff-removed: #f7768e;
+  --pr-merged: #bb9af7;
+  --timeline-accent: #7aa2f7;
+  --ansi-0: #414868;
+  --ansi-1: #f7768e;
+  --ansi-2: #73daca;
+  --ansi-3: #e0af68;
+  --ansi-4: #7aa2f7;
+  --ansi-5: #bb9af7;
+  --ansi-6: #7dcfff;
+  --ansi-7: #c0caf5;
+  --ansi-8: #414868;
+  --ansi-9: #f7768e;
+  --ansi-10: #73daca;
+  --ansi-11: #e0af68;
+  --ansi-12: #7aa2f7;
+  --ansi-13: #bb9af7;
+  --ansi-14: #7dcfff;
+  --ansi-15: #c0caf5;
+  --ansi-bg-fg-0: #1a1b26;
+  --ansi-bg-fg-1: #1a1b26;
+  --ansi-bg-fg-2: #1a1b26;
+  --ansi-bg-fg-3: #1a1b26;
+  --ansi-bg-fg-4: #1a1b26;
+  --ansi-bg-fg-5: #1a1b26;
+  --ansi-bg-fg-6: #1a1b26;
+  --ansi-bg-fg-7: #1a1b26;
+  --ansi-bg-fg-8: #1a1b26;
+  --ansi-bg-fg-9: #1a1b26;
+  --ansi-bg-fg-10: #1a1b26;
+  --ansi-bg-fg-11: #1a1b26;
+  --ansi-bg-fg-12: #1a1b26;
+  --ansi-bg-fg-13: #1a1b26;
+  --ansi-bg-fg-14: #1a1b26;
+  --ansi-bg-fg-15: #1a1b26;
+  color-scheme: dark;
 }

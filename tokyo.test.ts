@@ -59,6 +59,27 @@ export function digestRows(text: string): Map<string, { bytes: number; sha256: s
 }
 
 const TEXT_ROLES = ["--ink", "--muted-foreground", "--subtle-foreground", "--readback-foreground"] as const;
+/** BB's status and diff colours drawn as text: a Tokyo colour in each block, legible on its canvas. */
+const STATUS_TEXT = ["--warning-text", "--destructive-text", "--success-foreground", "--diff-added", "--diff-removed", "--pr-merged"] as const;
+/** BB's status fills (icons, dots, badges): a Tokyo colour, at least 3:1 on the canvas. */
+const STATUS_FILLS = ["--warning", "--destructive", "--success", "--attention", "--timeline-accent"] as const;
+/** Text on a status fill: [foreground, fill]. */
+const ON_FILLS = [["--destructive-foreground", "--destructive"], ["--attention-foreground", "--attention"]] as const;
+/** The terminal's colours that draw text (not black, 0 and 8). */
+const ANSI_TEXT = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15] as const;
+/**
+ * BB's tokens whose light value assumes a light canvas (its mixes of ink into canvas, its
+ * shadows): the light block sets each, so BB's light recipe never reaches the dark palette.
+ */
+const SURFACES = ["--accent", "--secondary", "--muted", "--border", "--border-hairline", "--border-seam", "--input", "--sidebar", "--sidebar-accent", "--sidebar-border", "--sidebar-search-match", "--state-hover", "--state-active", "--pill-surface", "--pill-surface-selected", "--pill-surface-selected-border", "--pill-shadow", "--shadow-color", "--shadow-opacity", "--shadow-2xs", "--shadow-xs", "--shadow-sm", "--shadow", "--shadow-md", "--shadow-lg", "--shadow-xl", "--shadow-2xl", "--shadow-lift", "--surface-selected", "--surface-attention", "--surface-destructive", "--surface-destructive-border"] as const;
+
+/** Each block's `color-scheme` (a plain property, not a custom one). */
+function colorSchemes(css: string): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) out.set(selector!.replace(/\s+/g, " ").trim(), /(?:^|[;\s])color-scheme\s*:\s*([^;]+);/.exec(body!)?.[1]!.trim() ?? null);
+  return out;
+}
 
 describe("Tokyo Night palettes", () => {
   for (const theme of manifest.bb.themes as { id: string; css: string }[]) {
@@ -83,6 +104,27 @@ describe("Tokyo Night palettes", () => {
         expect(contrast(vars.get("--primary-foreground")!, vars.get("--primary")!), "text on primary").toBeGreaterThanOrEqual(4.5);
       });
 
+      it(`${theme.id} ${selector}: status, diff and terminal colours are Tokyo's, legible on the canvas`, () => {
+        const canvas = vars.get("--canvas")!;
+        const hex = (name: string) => {
+          const value = vars.get(name);
+          expect(value, `${name} is set in the block`).toMatch(/^#[0-9a-f]{6}$/i);
+          return value!;
+        };
+        for (const role of STATUS_TEXT) expect(contrast(hex(role), canvas), `${role} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
+        for (const role of STATUS_FILLS) expect(contrast(hex(role), canvas), `${role} on ${canvas}`).toBeGreaterThanOrEqual(3);
+        for (const [foreground, fill] of ON_FILLS) expect(contrast(hex(foreground), hex(fill)), `${foreground} on ${fill}`).toBeGreaterThanOrEqual(4.5);
+        for (const n of ANSI_TEXT) {
+          expect(contrast(hex(`--ansi-${n}`), canvas), `--ansi-${n} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(hex(`--ansi-bg-fg-${n}`), hex(`--ansi-${n}`)), `--ansi-bg-fg-${n} on --ansi-${n}`).toBeGreaterThanOrEqual(4.5);
+        }
+        for (const n of [0, 8]) hex(`--ansi-${n}`);
+      });
+
+      it(`${theme.id} ${selector}: native controls and scrollbars are dark (color-scheme)`, () => {
+        expect(colorSchemes(css).get(selector)).toBe("dark");
+      });
+
       it(`${theme.id} ${selector}: quieter roles stay quieter than ink`, () => {
         const canvas = vars.get("--canvas")!;
         const ratio = (role: string) => contrast(vars.get(role)!, canvas);
@@ -91,6 +133,13 @@ describe("Tokyo Night palettes", () => {
         expect(ratio("--readback-foreground")).toBeGreaterThan(ratio("--subtle-foreground"));
       });
     }
+  }
+
+  for (const theme of manifest.bb.themes as { id: string; css: string }[]) {
+    it(`${theme.id}: BB light gets BB's dark surfaces and shadows, not its light recipe`, () => {
+      const light = blocks(read(theme.css).toString("utf8")).get(":root, .light")!;
+      expect(SURFACES.filter((name) => !light.has(name)), "surface tokens the light block leaves to BB").toEqual([]);
+    });
   }
 
   it("Tokyo Night Plain has exactly Tokyo Night's colours", () => {

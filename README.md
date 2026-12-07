@@ -30,6 +30,24 @@ From the Tokyo Night colour scheme by Enkia
 | `--subtle-foreground` | `#8d95b9` | `#8d95b9` | 4.95 / 5.80 |
 | `--primary` | `#7aa2f7` | `#7aa2f7` | text `#1a1b26` on it: 6.79 |
 
+Status, diff and terminal colours are the scheme's too, the same in both
+modes (contrast on Storm / Night):
+
+| Variables | Colour | Contrast |
+| --- | --- | --- |
+| `--warning`, `--warning-text` | `#ff9e64` | 7.16 / 8.40 |
+| `--destructive`, `--destructive-text`, `--diff-removed` | `#f7768e` | 5.51 / 6.46 |
+| `--success`, `--success-foreground`, `--diff-added` | `#9ece6a` | 7.97 / 9.35 |
+| `--attention` | `#e0af68` | 7.28 / 8.55 |
+| `--pr-merged` | `#bb9af7` | 6.30 / 7.39 |
+| `--timeline-accent` | `#7aa2f7` | 5.78 / 6.79 |
+| `--destructive-foreground`, `--attention-foreground` | `#1a1b26` (on the fill) | 6.46, 8.55 |
+| `--ansi-*`: black, red, green, yellow, blue, magenta, cyan, white (bright the same) | `#414868`, `#f7768e`, `#73daca`, `#e0af68`, `#7aa2f7`, `#bb9af7`, `#7dcfff`, `#c0caf5` | text on a coloured cell: `#1a1b26` |
+
+Because it is always dark, BB's light mode also gets BB's dark recipe for
+surfaces, borders and shadows, and `color-scheme: dark`, so scrollbars and
+native controls are dark too.
+
 Every text colour is over 4.5:1 on its canvas, and `tokyo.test.ts` keeps it
 that way. The scheme's comment greys (`#565f89`, `#737aa2`) are under 4.5:1
 on Night, so no text uses them.
