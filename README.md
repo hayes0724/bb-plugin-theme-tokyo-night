@@ -47,7 +47,7 @@ modes (contrast on Storm / Night):
 | `--pr-merged` | `#bb9af7` | 6.30 / 7.39 |
 | `--timeline-accent` | `#7aa2f7` | 5.78 / 6.79 |
 | `--destructive-foreground`, `--attention-foreground` | `#1a1b26` (on the fill) | 6.46, 8.55 |
-| `--ansi-*`: black, red, green, yellow, blue, magenta, cyan, white (bright the same) | `#414868`, `#f7768e`, `#73daca`, `#e0af68`, `#7aa2f7`, `#bb9af7`, `#7dcfff`, `#c0caf5` | text on a coloured cell: `#1a1b26` |
+| `--ansi-*`: black, red, green, yellow, blue, magenta, cyan, white (bright the same) | `#414868`, `#f7768e`, `#73daca`, `#e0af68`, `#7aa2f7`, `#bb9af7`, `#7dcfff`, `#c0caf5` | text on a coloured cell: `#1a1b26`, on a black one `#c0caf5` (5.53) |
 
 Because it is always dark, BB's light mode also gets BB's dark recipe for
 surfaces, borders and shadows, and `color-scheme: dark`, so scrollbars and

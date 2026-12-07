@@ -65,7 +65,7 @@ const STATUS_TEXT = ["--warning-text", "--destructive-text", "--success-foregrou
 const STATUS_FILLS = ["--warning", "--destructive", "--success", "--attention", "--timeline-accent"] as const;
 /** Text on a status fill: [foreground, fill]. */
 const ON_FILLS = [["--destructive-foreground", "--destructive"], ["--attention-foreground", "--attention"]] as const;
-/** The terminal's colours that draw text (not black, 0 and 8). */
+/** The terminal's colours held legible as text on the canvas (not black, 0 and 8). */
 const ANSI_TEXT = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15] as const;
 /**
  * BB's tokens whose light value assumes a light canvas (its mixes of ink into canvas, its
@@ -131,11 +131,10 @@ describe("Tokyo Night palettes", () => {
         for (const role of STATUS_TEXT) expect(contrast(hex(role), canvas), `${role} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
         for (const role of STATUS_FILLS) expect(contrast(hex(role), canvas), `${role} on ${canvas}`).toBeGreaterThanOrEqual(3);
         for (const [foreground, fill] of ON_FILLS) expect(contrast(hex(foreground), hex(fill)), `${foreground} on ${fill}`).toBeGreaterThanOrEqual(4.5);
-        for (const n of ANSI_TEXT) {
-          expect(contrast(hex(`--ansi-${n}`), canvas), `--ansi-${n} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
-          expect(contrast(hex(`--ansi-bg-fg-${n}`), hex(`--ansi-${n}`)), `--ansi-bg-fg-${n} on --ansi-${n}`).toBeGreaterThanOrEqual(4.5);
-        }
-        for (const n of [0, 8]) hex(`--ansi-${n}`);
+        // A colour as text on the canvas: all but black (0, 8), which a program asks for knowingly.
+        for (const n of ANSI_TEXT) expect(contrast(hex(`--ansi-${n}`), canvas), `--ansi-${n} on ${canvas}`).toBeGreaterThanOrEqual(4.5);
+        // A colour as a cell's background: BB draws that cell's text in --ansi-bg-fg-N, black included.
+        for (let n = 0; n < 16; n++) expect(contrast(hex(`--ansi-bg-fg-${n}`), hex(`--ansi-${n}`)), `--ansi-bg-fg-${n} on --ansi-${n}`).toBeGreaterThanOrEqual(4.5);
       });
 
       it(`${theme.id} ${selector}: text BB dims is as legible as under BB's own dark palette`, () => {
