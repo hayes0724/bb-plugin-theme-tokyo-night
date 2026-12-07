@@ -35,7 +35,9 @@ import PIL
 
 SOURCE_SHA256 = "c2d184f179ea054e64fa9ec93ef84c060a207cf133e601b41900bd0f55e65d89"
 OUTPUT_SHA256 = "36eda3b0bc7d55b29e95766d7690e357b6c4cc251e0ca6a6eabaeb4d9b226065"
-CROP_BOX = (1618, 1472, 5392, 3595)  # left, top, right, bottom in the source
+# The crop: left, top, right, bottom in the source. Any 16:9 box works; the
+# darkened regions below are fractions of the output, so they follow it.
+CROP_BOX = (1618, 1472, 5392, 3595)
 SIZE = (3200, 1800)
 # The top scrim: its core (left, top, right, bottom, as fractions of the
 # output) is scaled in linear light by FLOOR, easing back to the photo over
@@ -99,6 +101,10 @@ def main(src, out):
     digest = hashlib.sha256(data).hexdigest()
     if digest != SOURCE_SHA256:
         sys.exit(f"unexpected source: SHA-256 {digest}")
+    left, top, right, bottom = CROP_BOX
+    ratio = (right - left) / (bottom - top)
+    if abs(ratio / (16 / 9) - 1) >= 0.005:
+        sys.exit(f"CROP_BOX is {ratio:.4f}:1, not 16:9")
     Image.MAX_IMAGE_PIXELS = 60_000_000
     image = Image.open(src).convert("RGB").crop(CROP_BOX).resize(SIZE, Image.LANCZOS)
 

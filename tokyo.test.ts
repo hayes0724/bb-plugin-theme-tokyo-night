@@ -266,6 +266,15 @@ describe("Tokyo Night background", () => {
     expect(readme).toContain(input![1]);
   });
 
+  it("the crop is one 16:9 box inside the source, so a new crop is a one-line change", () => {
+    const box = /^CROP_BOX = \((\d+), (\d+), (\d+), (\d+)\)/m.exec(script);
+    expect(box, "derive-still.py has CROP_BOX = (left, top, right, bottom)").not.toBeNull();
+    const [left, top, right, bottom] = box!.slice(1).map(Number) as [number, number, number, number];
+    expect(left >= 0 && top >= 0 && right <= 5392 && bottom <= 3595, "inside the 5392x3595 source").toBe(true);
+    expect(Math.abs((right - left) / (bottom - top) / (16 / 9) - 1)).toBeLessThan(0.005);
+    expect(script).toContain("if abs(ratio / (16 / 9) - 1) >= 0.005:");
+  });
+
   it("credits the photograph under CC BY 2.0 in the README, its row and NOTICE", () => {
     const credit = '"Shijuku intersection #3" by Franck Michel, CC BY 2.0, cropped and darkened';
     const source = "https://flickr.com/photos/33634811@N07/54106241482";

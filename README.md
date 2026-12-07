@@ -89,7 +89,8 @@ The still is "Shijuku intersection #3" by Franck Michel, CC BY 2.0, cropped and 
 4. Save as baseline JPEG, quality 85, 4:2:0, without metadata.
 
 With Pillow 13.0.0 the output's SHA-256 is the one in the table below; the
-script checks both hashes.
+script checks both hashes. A different crop is a change to `CROP_BOX` alone (any 16:9 box of
+the source; the script refuses others), then this table's row.
 
 ## If it isn't selected
 
