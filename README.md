@@ -119,8 +119,11 @@ are unmodified from the upstream release zips; the still is derived as above.
 | File | What | Licence | Source |
 | --- | --- | --- | --- |
 | `assets/shinjuku-intersection.jpg` | The background still, 3200×1800 baseline JPEG; 1124477 bytes, SHA-256 `36eda3b0bc7d55b29e95766d7690e357b6c4cc251e0ca6a6eabaeb4d9b226065` | CC BY 2.0 (<https://creativecommons.org/licenses/by/2.0/>), "Shijuku intersection #3" by Franck Michel, cropped and darkened | <https://flickr.com/photos/33634811@N07/54106241482>, via <https://commons.wikimedia.org/wiki/File:Shijuku_intersection_-3_(54106241482).jpg>; `tools/derive-still.py` |
-| `assets/fonts/InterVariable.woff2` | Inter variable, upright, weights 100–900; 352240 bytes, SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3` | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable.woff2` in <https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip> (zip SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`) |
-| `assets/fonts/InterVariable-Italic.woff2` | Inter variable, italic, weights 100–900; 387976 bytes, SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a` | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable-Italic.woff2` in the same zip |
-| `assets/fonts/FiraCode-VF.woff2` | Fira Code variable, weights 300–700; 113088 bytes, SHA-256 `408e876a202f15ea6ee307a70a65cf40ceb222c589a0b17e0a3a371db96dd49f` | OFL-1.1 (`assets/fonts/OFL-FiraCode.txt`) | Fira Code 6.2 release, `woff2/FiraCode-VF.woff2` in <https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip> (zip SHA-256 `0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79`) |
-| `assets/fonts/OFL-Inter.txt` | Inter's licence text | OFL-1.1 | `LICENSE.txt` in the Inter 4.1 zip |
-| `assets/fonts/OFL-FiraCode.txt` | Fira Code's licence text | OFL-1.1 | `LICENSE` at tag `6.2` of <https://github.com/tonsky/FiraCode> |
+| `assets/fonts/InterVariable.woff2` | Inter variable, upright, weights 100–900; 352240 bytes, SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3` | OFL-1.1 (`licenses/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable.woff2` in <https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip> (zip SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`) |
+| `assets/fonts/InterVariable-Italic.woff2` | Inter variable, italic, weights 100–900; 387976 bytes, SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a` | OFL-1.1 (`licenses/OFL-Inter.txt`) | Inter 4.1 release, `web/InterVariable-Italic.woff2` in the same zip |
+| `assets/fonts/FiraCode-VF.woff2` | Fira Code variable, weights 300–700; 113088 bytes, SHA-256 `408e876a202f15ea6ee307a70a65cf40ceb222c589a0b17e0a3a371db96dd49f` | OFL-1.1 (`licenses/OFL-FiraCode.txt`) | Fira Code 6.2 release, `woff2/FiraCode-VF.woff2` in <https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip> (zip SHA-256 `0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79`) |
+
+The fonts' licence texts are in `licenses/`: `licenses/OFL-Inter.txt` is
+`LICENSE.txt` from the Inter 4.1 zip, and `licenses/OFL-FiraCode.txt` is
+`LICENSE` at tag `6.2` of <https://github.com/tonsky/FiraCode>. Both are
+OFL-1.1.
