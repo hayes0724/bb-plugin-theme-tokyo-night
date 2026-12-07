@@ -197,6 +197,17 @@ describe("Tokyo Night preset and assets", () => {
     for (const font of fonts) expect(rows.has(font), `${font} has a digest row`).toBe(true);
   });
 
+  it("ships only images, video and fonts under assets/, as the catalog validator requires; the fonts' licence texts are in licenses/", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(join(here, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
+    expect(walk("assets").filter((file) => !/\.(?:svg|png|jpe?g|webp|webm|mp4|woff2?|ttf|otf)$/.test(file))).toEqual([]);
+    for (const text of ["licenses/OFL-Inter.txt", "licenses/OFL-FiraCode.txt"]) {
+      expect(read(text).toString("utf8"), text).toContain("SIL OPEN FONT LICENSE Version 1.1");
+      expect(readme, `the README names ${text}`).toContain(`\`${text}\``);
+      expect(read("NOTICE").toString("utf8"), `NOTICE names ${text}`).toContain(text);
+    }
+  });
+
   for (const [file, row] of digestRows(readme)) {
     it(`${file} is the file the README describes`, () => {
       const bytes = read(file);

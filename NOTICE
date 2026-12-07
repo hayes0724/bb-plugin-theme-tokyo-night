@@ -34,13 +34,13 @@ Third-party material in this package
    assets/fonts/InterVariable.woff2 and assets/fonts/InterVariable-Italic.woff2,
    unmodified from the Inter 4.1 release (https://github.com/rsms/inter).
    Copyright (c) 2016 The Inter Project Authors. SIL Open Font License 1.1;
-   full text in assets/fonts/OFL-Inter.txt.
+   full text in licenses/OFL-Inter.txt.
 
 3. Fira Code 6.2
    assets/fonts/FiraCode-VF.woff2, unmodified from the Fira Code 6.2 release
    (https://github.com/tonsky/FiraCode).
    Copyright (c) 2014, The Fira Code Project Authors. SIL Open Font License
-   1.1; full text in assets/fonts/OFL-FiraCode.txt.
+   1.1; full text in licenses/OFL-FiraCode.txt.
 
 4. "Shijuku intersection #3" by Franck Michel
    assets/shinjuku-intersection.jpg is "Shijuku intersection #3" by Franck Michel, CC BY 2.0, cropped and darkened.
