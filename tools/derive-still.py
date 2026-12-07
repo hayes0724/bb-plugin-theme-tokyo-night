@@ -14,10 +14,12 @@ Steps:
 1. Crop the box below to 16:9. It starts under the Evangelion poster and keeps
    the street, the crosswalk, the overbridge and the lit trees.
 2. Resize to 3200x1800 with Lanczos.
-3. Darken, in linear light, the SCRIMS: where BB's New thread draws text at
-   desktop widths (top centre) and narrow ones (bottom centre). Each core is
-   scaled by its floor and eases back to the photo over its feather with a
-   smoothstep. Nothing is blurred.
+3. Darken, in linear light, where BB's New thread draws text. TOP is the
+   desktop composer (top centre), eased linearly to TOP_FLOOR. LOWER are the
+   narrow layout's Recent heading, its list and its composer (bottom centre),
+   each eased in log space to its floor, so the fade starts gently and keeps
+   the crossing, the taxis and the truck lit. Cores ease back to the photo
+   over their feather with a smoothstep. Nothing is blurred.
 4. Save as baseline JPEG, quality 85, 4:2:0, with no metadata.
 
 The pixels before encoding are fully determined by the steps; the JPEG
@@ -31,19 +33,27 @@ from PIL import Image, features
 import PIL
 
 SOURCE_SHA256 = "c2d184f179ea054e64fa9ec93ef84c060a207cf133e601b41900bd0f55e65d89"
-OUTPUT_SHA256 = "38272f469fc6511bb0e26a72039768cd742f6210cff07eb8ec83fb823fd0a2b0"
+OUTPUT_SHA256 = "2870a83003c2f5d89df70a31f802971ea80852f7ba8f049c9a7c67adb256d467"
 CROP_BOX = (1618, 1472, 5392, 3595)  # left, top, right, bottom in the source
 SIZE = (3200, 1800)
-# Scrims: the core (left, top, right, bottom, as fractions of the output) is
-# scaled in linear light by its floor, easing back to the photo over its
-# feather (a fraction of the output's width or height).
-SCRIMS = (
-    # Behind the composer at desktop widths, top centre: full-strength text.
-    (0.18, 0.00, 0.82, 0.34, 0.03, 0.08),
-    # Behind the composer and the Recent list when narrow, bottom centre. BB
-    # dims "Recent", so it needs a backdrop about as dark as the canvas. The
-    # wider feather keeps its sides from reading as an edge on the road.
-    (0.29, 0.56, 0.71, 1.00, 0.01, 0.14),
+# The top scrim: its core (left, top, right, bottom, as fractions of the
+# output) is scaled in linear light by TOP_FLOOR, easing back to the photo over
+# its feather. The overbridge gives its lower edge.
+TOP = (0.18, 0.00, 0.82, 0.34)
+TOP_FLOOR = 0.03
+TOP_FEATHER = 0.08
+# The lower zones, for the narrow layout's text, each with its own core
+# (left, top, right, bottom), floor and feather. Their scale eases from 1 to
+# the floor in log space (floor ** cover), so the fade starts gently, and each
+# core covers only where text sits, so the crossing, the taxis and the truck
+# stay outside.
+LOWER = (
+    # The "Recent" heading. BB dims it, so its floor is darkest.
+    (0.25, 0.52, 0.42, 1.00, 0.010, 0.12),
+    # The Recent list's rows, out to where phone widths end them.
+    (0.25, 0.58, 0.57, 1.00, 0.030, 0.12),
+    # The composer and the chips under it.
+    (0.25, 0.76, 0.75, 1.00, 0.030, 0.12),
 )
 QUALITY = 85
 LEVELS = 256            # the darkening factor is quantized for a lookup table
@@ -54,14 +64,25 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
-def scale(fx, fy):
-    """The linear-light scale at a point: 1 is the photo, a floor the core."""
+def cover(zone, fx, fy, feather):
+    left, top, right, bottom = zone
+    dx = max(left - fx, fx - right, 0.0)
+    dy = max(top - fy, fy - bottom, 0.0)
+    return (1.0 - smoothstep(dx / feather)) * (1.0 - smoothstep(dy / feather))
+
+
+def top_scale(fx, fy):
+    """The top scrim's linear-light scale: 1 is the photo, TOP_FLOOR its core."""
+    return 1.0 - (1.0 - TOP_FLOOR) * cover(TOP, fx, fy, TOP_FEATHER)
+
+
+def lower_scale(fx, fy):
+    """The lower zones' linear-light scale at a point: 1 is the photo."""
     lowest = 1.0
-    for left, top, right, bottom, floor, feather in SCRIMS:
-        dx = max(left - fx, fx - right, 0.0)
-        dy = max(top - fy, fy - bottom, 0.0)
-        cover = (1.0 - smoothstep(dx / feather)) * (1.0 - smoothstep(dy / feather))
-        lowest = min(lowest, 1.0 - (1.0 - floor) * cover)
+    for left, top, right, bottom, floor, feather in LOWER:
+        c = cover((left, top, right, bottom), fx, fy, feather)
+        if c > 0.0:
+            lowest = min(lowest, floor ** c)
     return lowest
 
 
@@ -96,11 +117,12 @@ def main(src, out):
         fy = (y + 0.5) / height
         row = y * width * 3
         for x in range(width):
-            factor = scale((x + 0.5) / width, fy)
-            if factor == 1.0:
-                continue
-            table = tables[round(factor * (LEVELS - 1))]
+            fx = (x + 0.5) / width
             i = row + x * 3
+            factor = min(top_scale(fx, fy), lower_scale(fx, fy))
+            if factor >= 1.0:
+                continue
+            table = tables[int(factor * (LEVELS - 1))]
             pixels[i] = table[pixels[i]]
             pixels[i + 1] = table[pixels[i + 1]]
             pixels[i + 2] = table[pixels[i + 2]]
