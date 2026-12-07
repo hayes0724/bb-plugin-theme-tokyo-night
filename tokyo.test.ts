@@ -206,3 +206,83 @@ describe("Tokyo Night preset and assets", () => {
     });
   }
 });
+
+/** A JPEG's frame: its SOF marker (0xc0 is baseline) and size, and the APPn segments before it. */
+export function jpegFrame(bytes: Buffer): { sof: number; width: number; height: number; app: number[] } {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("not a JPEG");
+  const app: number[] = [];
+  let at = 2;
+  while (at + 4 <= bytes.length) {
+    if (bytes[at] !== 0xff) throw new Error(`no marker at ${at}`);
+    const marker = bytes[at + 1]!;
+    const length = bytes.readUInt16BE(at + 2);
+    if (marker >= 0xe0 && marker <= 0xef) app.push(marker);
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc)
+      return { sof: marker, height: bytes.readUInt16BE(at + 5), width: bytes.readUInt16BE(at + 7), app };
+    at += 2 + length;
+  }
+  throw new Error("no frame header");
+}
+
+describe("Tokyo Night background", () => {
+  const preset = JSON.parse(read("presets/tokyo-night.json").toString("utf8"));
+  const file = String(preset.clip?.file ?? "").replace(/^\.\//, "");
+  const row = readme.split("\n").find((line) => line.startsWith(`| \`${file}\` | `)) ?? "";
+  const text = (rel: string) => {
+    try {
+      return read(rel).toString("utf8");
+    } catch {
+      return "";
+    }
+  };
+  const notice = text("NOTICE");
+  const script = text("tools/derive-still.py");
+
+  it("the Tokyo Night preset shows a still from the package", () => {
+    expect(preset.clip.name).toBe("Shinjuku intersection");
+    expect(file).toMatch(/^assets\/[^/]+\.jpg$/);
+    expect(digestRows(readme).has(file), `${file} has a digest row`).toBe(true);
+  });
+
+  it("frames the column: the still everywhere, the reading column opaque", () => {
+    expect(preset.settings.background).toEqual({ enabled: true, scope: "all", halfOnNewThread: false, opacity: 1, glass: 0, fit: "cover" });
+  });
+
+  it("the still is a baseline JPEG of the size its README row gives, with no metadata", () => {
+    const frame = jpegFrame(read(file));
+    const size = /(\d+)×(\d+)/.exec(row);
+    expect(size, "README row has <width>×<height>").not.toBeNull();
+    expect(frame.sof).toBe(0xc0);
+    expect([frame.width, frame.height]).toEqual([Number(size![1]), Number(size![2])]);
+    expect(frame.width / frame.height).toBeCloseTo(16 / 9, 2);
+    expect(frame.app).toEqual([0xe0]);
+  });
+
+  it("the derivation script names the README's input and output", () => {
+    const output = /^OUTPUT_SHA256 = "([0-9a-f]{64})"$/m.exec(script);
+    expect(output?.[1]).toBe(digestRows(readme).get(file)?.sha256);
+    const input = /^SOURCE_SHA256 = "([0-9a-f]{64})"$/m.exec(script);
+    expect(input, "the script pins its source").not.toBeNull();
+    expect(readme).toContain(input![1]);
+  });
+
+  it("the crop is one 16:9 box inside the source, so a new crop is a one-line change", () => {
+    const box = /^CROP_BOX = \((\d+), (\d+), (\d+), (\d+)\)/m.exec(script);
+    expect(box, "derive-still.py has CROP_BOX = (left, top, right, bottom)").not.toBeNull();
+    const [left, top, right, bottom] = box!.slice(1).map(Number) as [number, number, number, number];
+    expect(left >= 0 && top >= 0 && right <= 5392 && bottom <= 3595, "inside the 5392x3595 source").toBe(true);
+    expect(Math.abs((right - left) / (bottom - top) / (16 / 9) - 1)).toBeLessThan(0.005);
+    expect(script).toContain("if abs(ratio / (16 / 9) - 1) >= 0.005:");
+  });
+
+  it("credits the photograph under CC BY 2.0 in the README, its row and NOTICE", () => {
+    const credit = '"Shijuku intersection #3" by Franck Michel, CC BY 2.0, cropped and darkened';
+    const source = "https://flickr.com/photos/33634811@N07/54106241482";
+    for (const [name, text] of [["README", readme], ["NOTICE", notice]] as const) {
+      expect(text, name).toContain(credit);
+      expect(text, name).toContain(source);
+      expect(text, name).toContain("https://creativecommons.org/licenses/by/2.0/");
+    }
+    expect(row).toContain("CC BY 2.0");
+  });
+});

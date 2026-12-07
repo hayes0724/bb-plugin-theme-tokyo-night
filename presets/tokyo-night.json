@@ -1,6 +1,7 @@
 {
   "version": 2,
   "themeId": "tokyo-night",
+  "clip": { "name": "Shinjuku intersection", "file": "./assets/shinjuku-intersection.jpg" },
   "fonts": [
     {
       "family": "Inter",
@@ -15,6 +16,7 @@
     }
   ],
   "settings": {
+    "background": { "enabled": true, "scope": "all", "halfOnNewThread": false, "opacity": 1, "glass": 0, "fit": "cover" },
     "chat": { "toolChips": "outline", "loader": "dots" },
     "fonts": { "sans": "Inter", "mono": "Fira Code", "terminal": "Fira Code" }
   }

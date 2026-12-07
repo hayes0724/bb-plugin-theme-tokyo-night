@@ -41,3 +41,13 @@ Third-party material in this package
    (https://github.com/tonsky/FiraCode).
    Copyright (c) 2014, The Fira Code Project Authors. SIL Open Font License
    1.1; full text in assets/fonts/OFL-FiraCode.txt.
+
+4. "Shijuku intersection #3" by Franck Michel
+   assets/shinjuku-intersection.jpg is "Shijuku intersection #3" by Franck Michel, CC BY 2.0, cropped and darkened.
+   Source: https://flickr.com/photos/33634811@N07/54106241482
+   (via https://commons.wikimedia.org/wiki/File:Shijuku_intersection_-3_(54106241482).jpg).
+   Licence: Creative Commons Attribution 2.0 Generic,
+   https://creativecommons.org/licenses/by/2.0/
+   The file stays under CC BY 2.0; this package's MIT licence does not
+   cover it. tools/derive-still.py records how it was made from the
+   original (cropped to 16:9, resized, darkened where New thread puts text).
