@@ -25,10 +25,15 @@ From the Tokyo Night colour scheme by Enkia
 | --- | --- | --- | --- |
 | `--canvas` | `#24283b` | `#1a1b26` | |
 | `--ink` | `#c0caf5` | `#c0caf5` | 9.02 / 10.59 |
-| `--muted-foreground` | `#9aa5ce` | `#9aa5ce` | 6.00 / 7.04 |
-| `--readback-foreground` | `#949cc1` | `#949cc1` | 5.40 / 6.34 |
-| `--subtle-foreground` | `#8d95b9` | `#8d95b9` | 4.95 / 5.80 |
+| `--muted-foreground` | `#b6c1eb` | `#b6c1eb` | 8.20 / 9.62 |
+| `--readback-foreground` | `#aab4dc` | `#aab4dc` | 7.12 / 8.36 |
+| `--subtle-foreground` | `#9fa8ce` | `#9fa8ce` | 6.22 / 7.30 |
 | `--primary` | `#7aa2f7` | `#7aa2f7` | text `#1a1b26` on it: 6.79 |
+
+Muted, readback and subtle text are brighter than the scheme's Markdown text
+(`#9aa5ce`), between it and `--ink`: BB draws some of it dimmed (muted at 40%
+opacity, subtle at 75%), and dimmed it stays at least as legible as under BB's
+own dark palette (2.48:1 and 4.09:1 there; here 2.54 and 4.17 on Storm).
 
 Status, diff and terminal colours are the scheme's too, the same in both
 modes (contrast on Storm / Night):

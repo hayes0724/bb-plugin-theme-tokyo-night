@@ -73,6 +73,23 @@ const ANSI_TEXT = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15] as const;
  */
 const SURFACES = ["--accent", "--secondary", "--muted", "--border", "--border-hairline", "--border-seam", "--input", "--sidebar", "--sidebar-accent", "--sidebar-border", "--sidebar-search-match", "--state-hover", "--state-active", "--pill-surface", "--pill-surface-selected", "--pill-surface-selected-border", "--pill-shadow", "--shadow-color", "--shadow-opacity", "--shadow-2xs", "--shadow-xs", "--shadow-sm", "--shadow", "--shadow-md", "--shadow-lg", "--shadow-xl", "--shadow-2xl", "--shadow-lift", "--surface-selected", "--surface-attention", "--surface-destructive", "--surface-destructive-border"] as const;
 
+/**
+ * Text BB dims, as the live look check found it, and the same text's ratio under BB's own dark
+ * palette (oklch(78% 0 0) muted, oklch(68% 0 0) subtle on oklch(19.5% 0 0)): a dimmed role holds
+ * at least that (parity), since no palette brings dimmed text to 4.5:1.
+ */
+const DIMMED = [
+  { role: "--muted-foreground", alpha: 0.4, bb: 2.48, where: "Provisioned thread" },
+  { role: "--subtle-foreground", alpha: 0.75, bb: 4.09, where: "Recent" },
+] as const;
+
+/** `#rrggbb` at `alpha` over `under`, as `#rrggbb`. */
+function over(hex: string, alpha: number, under: string): string {
+  const rgb = (h: string) => [1, 3, 5].map((at) => parseInt(h.slice(at, at + 2), 16));
+  const [top, bottom] = [rgb(hex), rgb(under)];
+  return `#${top.map((value, c) => Math.round(alpha * value + (1 - alpha) * bottom[c]!).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** Each block's `color-scheme` (a plain property, not a custom one). */
 function colorSchemes(css: string): Map<string, string | null> {
   const out = new Map<string, string | null>();
@@ -119,6 +136,14 @@ describe("Tokyo Night palettes", () => {
           expect(contrast(hex(`--ansi-bg-fg-${n}`), hex(`--ansi-${n}`)), `--ansi-bg-fg-${n} on --ansi-${n}`).toBeGreaterThanOrEqual(4.5);
         }
         for (const n of [0, 8]) hex(`--ansi-${n}`);
+      });
+
+      it(`${theme.id} ${selector}: text BB dims is as legible as under BB's own dark palette`, () => {
+        const canvas = vars.get("--canvas")!;
+        for (const { role, alpha, bb, where } of DIMMED) {
+          const ratio = contrast(over(vars.get(role)!, alpha, canvas), canvas);
+          expect(Math.round(ratio * 100) / 100, `${role} at ${alpha} (${where}) on ${canvas}`).toBeGreaterThanOrEqual(bb);
+        }
       });
 
       it(`${theme.id} ${selector}: native controls and scrollbars are dark (color-scheme)`, () => {

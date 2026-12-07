@@ -1,8 +1,10 @@
 /* Tokyo Night: an always-dark palette.
    Colours from the Tokyo Night colour scheme by Enkia (MIT, see NOTICE).
    Always dark: BB's light mode gets Storm, its dark mode Night, and BB's dark
-   recipe for surfaces, shadows and native controls. Subtle and readback text
-   are explicit, not mixes, so they stay over 4.5:1 on Storm.
+   recipe for surfaces, shadows and native controls. Muted, readback and
+   subtle text are explicit and brighter than the scheme's Markdown text, so
+   where BB dims them (opacity or alpha) they stay as legible as under BB's
+   own dark palette.
    Plain BB tokens only, so it works the same with or without GenUI Next. */
 :root,
 .light {
@@ -10,9 +12,9 @@
   --ink: #c0caf5;
   --primary: #7aa2f7;
   --primary-foreground: #1a1b26;
-  --muted-foreground: #9aa5ce;
-  --subtle-foreground: #8d95b9;
-  --readback-foreground: #949cc1;
+  --muted-foreground: #b6c1eb;
+  --subtle-foreground: #9fa8ce;
+  --readback-foreground: #aab4dc;
   /* Status, diff and terminal colours: Tokyo Night's own (its README's
      roles), the same in both modes. */
   --warning: #ff9e64;
@@ -102,9 +104,9 @@
   --ink: #c0caf5;
   --primary: #7aa2f7;
   --primary-foreground: #1a1b26;
-  --muted-foreground: #9aa5ce;
-  --subtle-foreground: #8d95b9;
-  --readback-foreground: #949cc1;
+  --muted-foreground: #b6c1eb;
+  --subtle-foreground: #9fa8ce;
+  --readback-foreground: #aab4dc;
   /* Status, diff and terminal colours: Tokyo Night's own (its README's
      roles), the same in both modes. */
   --warning: #ff9e64;
