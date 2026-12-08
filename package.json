@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-theme-tokyo-night",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -21,7 +21,7 @@
       {
         "id": "tokyo-night",
         "name": "Tokyo Night",
-        "description": "Always-dark Tokyo Night colours, with the Shinjuku still, Inter and Fira Code from GenUI Next.",
+        "description": "Always-dark Tokyo Night colours, with the Shinjuku still, Inter and Fira Code from GenUI Next (candidate 1.0.1).",
         "css": "./themes/tokyo-night.css"
       },
       {
