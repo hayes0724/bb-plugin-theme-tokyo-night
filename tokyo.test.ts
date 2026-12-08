@@ -297,3 +297,18 @@ describe("Tokyo Night background", () => {
     expect(row).toContain("CC BY 2.0");
   });
 });
+
+// The listing: bb.description is what BB's marketplace shows (and the catalog entry must equal it). It is
+// plain text with no links, so it names what the package needs and every licensed asset in words; the full
+// credits, with links, are in the README and NOTICE.
+describe("the listing", () => {
+  const listing: string = manifest.bb.description;
+  it("names the BB it needs, as engines.bb says", () => {
+    const bb = /^>=(\d+\.\d+(?:\.\d+)?)$/.exec(manifest.engines.bb)?.[1];
+    expect(bb, "engines.bb is a >= range").toBeDefined();
+    expect(listing).toContain(`Requires BB ${bb} or later.`);
+  });
+  it("credits each licensed asset: the colour scheme, the photograph (as published, cropped and darkened) and both fonts", () => {
+    for (const words of ["Enkia's MIT-licensed colour scheme", "a cropped and darkened version of Franck Michel's “Shijuku intersection #3” (CC BY 2.0)", "Inter", "Fira Code", "SIL Open Font License 1.1"]) expect(listing).toContain(words);
+  });
+});
