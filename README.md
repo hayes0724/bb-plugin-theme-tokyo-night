@@ -1,7 +1,8 @@
 # Tokyo Night
 
 Always dark, in light mode too: a BB palette from the Tokyo Night colour
-scheme. BB's light mode gets Tokyo Night Storm, its dark mode Tokyo Night.
+scheme. BB's light mode gets Tokyo Night Storm, its dark mode Tokyo Night. Requires BB
+0.51 or later.
 
 First install selects Tokyo Night. Colours work on their own. Install GenUI
 Next (<https://github.com/hayes0724/bb-plugin-genui-next>) for a night photograph
