@@ -40,10 +40,10 @@
     "firstInstall": "tokyo-night"
   },
   "dependencies": {
-    "@get-bb/plugin-sdk": "0.6.216",
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "typescript": "^5.9.3",
